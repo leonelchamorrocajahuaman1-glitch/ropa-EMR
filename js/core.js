@@ -166,11 +166,72 @@ export function statusChip(status) {
 
 export function productVisual(p, { text = '', view = 'front', className = '', flat = false } = {}) {
   const name = p.product_name || p.name || 'Prenda';
-  if (p.image) return `<img class="polo polo-img ${esc(className)}" src="${esc(p.image)}" alt="${esc(name)}" loading="lazy">`;
+  if (p.image) return `<img class="polo polo-img ${esc(className)}" src="${esc(p.image)}" alt="${esc(name)}" loading="lazy" decoding="async" data-photo>`;
   return poloSVG({
     color: p.color, accent: p.accent, design: p.design, print: p.print, text, view, className, flat,
     label: `${name}${view === 'back' ? ', espalda' : ''}`,
   });
+}
+
+// ---------- Fotos de modelos de cuerpo completo ----------
+// Una foto vertical (más alta que 1.3 veces su ancho) se trata como modelo de cuerpo completo:
+// su contenedor recibe .is-model y se presenta de pie sobre un escenario. Si la foto tiene fondo
+// transparente, se mide el espacio vacío bajo los pies para que la suela toque el piso.
+const MODEL_RATIO = 1.3;
+const MODEL_HOSTS = '.card, .stage-item, .story-visual, .product-stage, .look-figure';
+const footCache = new Map();
+
+export function isModelPhoto(img) {
+  return img.naturalWidth > 0 && img.naturalHeight / img.naturalWidth >= MODEL_RATIO;
+}
+
+function measureFoot(img) {
+  const key = img.currentSrc || img.src;
+  if (footCache.has(key)) return footCache.get(key);
+  let foot = 0;
+  try {
+    const w = 48;
+    const h = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * w));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let last = -1;
+    for (let y = h - 1; y >= 0 && last < 0; y--) {
+      for (let x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 40) {
+          last = y;
+          break;
+        }
+      }
+    }
+    // Sin transparencia (JPG o fondo sólido) la última fila ya tiene píxeles: el desplazamiento queda en 0.
+    if (last >= 0) foot = Math.min(Math.max((h - 1 - last) / h, 0), 0.4);
+  } catch {
+    foot = 0; // Imagen de otro dominio: se deja como está.
+  }
+  footCache.set(key, foot);
+  return foot;
+}
+
+export function fitPhoto(img) {
+  if (!img.complete || !img.naturalWidth) return;
+  const model = isModelPhoto(img);
+  img.classList.toggle('is-model', model);
+  img.closest(MODEL_HOSTS)?.classList.toggle('is-model', model);
+  if (model) img.style.setProperty('--foot', measureFoot(img).toFixed(4));
+}
+
+// Las imágenes se insertan después con innerHTML: se escucha su carga en fase de captura.
+document.addEventListener('load', (e) => {
+  if (e.target instanceof HTMLImageElement && e.target.hasAttribute('data-photo')) fitPhoto(e.target);
+}, true);
+
+// Para imágenes que ya estaban en caché antes de que llegara el evento.
+export function fitPhotos(root = document) {
+  qsa('img[data-photo]', root).forEach(fitPhoto);
 }
 
 // Tarjeta del catálogo: al pasar el mouse se muestra la espalda del polo.

@@ -445,7 +445,7 @@ function openProductForm(product = null) {
 
         <label class="field full"><span>Foto del producto (opcional)</span>
           <input type="file" name="image" accept="image/png,image/jpeg,image/webp" data-file>
-          <small class="muted">JPG, PNG o WEBP de hasta 2 MB. Si no subes foto, se muestra el polo dibujado con los colores elegidos.</small>
+          <small class="muted">JPG, PNG o WEBP de hasta 2 MB. Si no subes foto, se muestra el polo dibujado con los colores elegidos. Para mostrar un modelo de cuerpo completo usa una foto vertical (por ejemplo 1080 × 1920), de preferencia PNG o WEBP con fondo transparente: aparecerá de pie en el escenario y en la sección «Arma tu look» del inicio.</small>
         </label>
         ${p.image ? `<label class="switch full"><input type="checkbox" name="remove_image" value="1" data-remove-image><span>Quitar la foto actual</span></label>` : ''}
 

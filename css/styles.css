@@ -2318,3 +2318,367 @@ ul.clean {
   }
 }
 
+
+/* =========================================================
+   MODELOS DE CUERPO COMPLETO
+   Una foto vertical de producto (ver fitPhoto en core.js) se
+   presenta como un modelo de pie sobre el escenario: fondo
+   limpio, sombra de contacto en el piso y pies alineados.
+   Los polos dibujados en SVG no cambian.
+   ========================================================= */
+.is-model .polo-img.is-model {
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: 50% 100%;
+  /* Compensa el espacio transparente bajo los pies para que la suela toque el piso. */
+  translate: 0 calc(var(--foot, 0) * 100%);
+}
+
+/* ----- Tarjetas del catálogo ----- */
+.grid:has(.card.is-model) .card-stage,
+.card.is-model .card-stage {
+  aspect-ratio: 4 / 5;
+}
+
+.card.is-model .card-stage {
+  place-items: end center;
+  padding: 8% 8% 6%;
+  background:
+    radial-gradient(ellipse 30% 3.2% at 50% 94%, rgba(0, 0, 0, 0.7), transparent),
+    radial-gradient(ellipse 70% 60% at 50% 38%, #2c2c31, #111114 78%);
+}
+
+.card.is-model .card-views {
+  position: absolute;
+  inset: 8% 8% 6%;
+}
+
+.card.is-model .polo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.5));
+}
+
+.card.is-model:hover .card-polo {
+  transform: scale(1.04);
+}
+
+/* ----- Escenario de la portada: el del centro adelante, los de los lados atrás y desenfocados ----- */
+.stage-item.is-model {
+  width: auto;
+}
+
+.stage-item.is-model .polo-img {
+  width: auto;
+  max-width: none;
+  height: clamp(320px, 60svh, 680px);
+}
+
+.stage-item.is-model.is-side .polo-img {
+  height: clamp(220px, 46svh, 520px);
+}
+
+.stage-item.is-model.is-side {
+  filter: brightness(0.6) saturate(0.85) blur(1.6px);
+}
+
+.stage-item.is-model.is-side:hover {
+  filter: brightness(0.95) blur(0);
+}
+
+/* ----- Capítulos del inicio ----- */
+.story-visual.is-model {
+  width: auto;
+  display: grid;
+  justify-items: center;
+}
+
+.story-visual.is-model .polo-img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(360px, 72svh, 760px);
+}
+
+.story-visual.is-model .polo {
+  filter: drop-shadow(0 26px 26px rgba(0, 0, 0, 0.6));
+}
+
+.story--light .story-visual.is-model .polo {
+  filter: drop-shadow(0 22px 20px rgba(0, 0, 0, 0.22));
+}
+
+/* ----- Página de producto ----- */
+.product-stage.is-model {
+  aspect-ratio: 4 / 5;
+  place-items: end center;
+  padding: 6% 10% 7%;
+  background:
+    radial-gradient(ellipse 26% 3% at 50% 93%, rgba(0, 0, 0, 0.85), transparent),
+    radial-gradient(ellipse 50% 45% at 50% 38%, rgba(60, 60, 66, 0.9), transparent 72%),
+    linear-gradient(#111114, #070708);
+}
+
+.product-stage.is-model > .float {
+  position: absolute;
+  inset: 6% 10% 7%;
+  width: auto !important;
+  animation: none; /* un modelo de pie no flota */
+}
+
+.product-stage.is-model .tilt {
+  height: 100%;
+}
+
+.product-stage.is-model .polo-img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.6));
+}
+
+/* ----- Lookbook "Arma tu look" ----- */
+.looks-sub {
+  max-width: 46ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.looks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.look {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.look-figure {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 3 / 4;
+  padding: 10% 10% 5%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 30% 3.2% at 50% 95%, rgba(0, 0, 0, 0.75), transparent),
+    radial-gradient(ellipse 65% 55% at 50% 36%, color-mix(in srgb, var(--accent, #00e676) 12%, #26262b), #0e0e11 78%);
+}
+
+.look-figure::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+.look-model {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  width: 80%;
+  height: 85%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.55));
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.look-figure:hover .look-model {
+  transform: scale(1.04);
+}
+
+.look-label {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.look-body {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px 18px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.look-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.look-head h3 {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 22px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.look-head span {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.look-pieces li + li {
+  border-top: 1px solid var(--line);
+}
+
+.look-piece {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.look-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  padding: 4px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #2a2a2f, #121215 75%);
+}
+
+.look-thumb .polo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.look-piece:hover .look-thumb .polo {
+  transform: scale(1.08);
+}
+
+.look-num {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.look-piece-info {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.look-piece-info strong {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 0.2s;
+}
+
+.look-piece:hover strong {
+  color: var(--red);
+}
+
+.look-price {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.look-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.look-total span {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.look-total strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  /* La altura depende también del ancho para que las tres figuras entren en pantalla. */
+  .stage-item.is-model .polo-img {
+    height: min(50svh, 72vw);
+  }
+
+  .stage-item.is-model.is-side .polo-img {
+    height: min(36svh, 46vw);
+  }
+
+  .story-visual.is-model .polo-img {
+    height: min(64svh, 560px);
+  }
+
+  /* Los looks se deslizan de lado en el teléfono. */
+  .looks-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .looks-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .look {
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-model,
+  .look-thumb .polo {
+    transition: none;
+  }
+}
