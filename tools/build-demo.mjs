@@ -12,7 +12,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const out = path.resolve(process.argv[2] || path.join(root, 'dist-demo'));
+const args = process.argv.slice(2);
+const forVercel = args.includes('--vercel'); // en Vercel index.html se deja como documento completo
+const out = path.resolve(args.find((a) => !a.startsWith('--')) || path.join(root, 'dist-demo'));
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
@@ -58,7 +60,7 @@ swap("return typeof value === 'string' && value.startsWith('/') && !value.starts
 swap('<small>© ${new Date().getFullYear()} ${esc(STORE.name)} · Términos y condiciones · Privacidad · Libro de reclamaciones</small>`;',
   '<small>© ${new Date().getFullYear()} ${esc(STORE.name)} · Términos y condiciones · Privacidad · Libro de reclamaciones</small>\n' +
   '      <p class="demo-note">Versión de demostración: los productos, pedidos y cuentas se guardan solo en tu navegador. ' +
-  'Cuenta admin: <code>admin@brandany.pe</code> / <code>admin123</code> · <button type="button" class="link-btn" data-reset-demo>Reiniciar demo</button></p>`;\n' +
+  'Cuenta de cliente de prueba: <code>cliente@brandany.pe</code> / <code>cliente123</code> · <button type="button" class="link-btn" data-reset-demo>Reiniciar demo</button></p>`;\n' +
   "    footer.querySelector('[data-reset-demo]')?.addEventListener('click', () => { resetDemo(); location.href = 'index.html'; });");
 fs.writeFileSync(corePath, core);
 
@@ -70,9 +72,16 @@ fs.appendFileSync(path.join(out, 'css/styles.css'), `
 `);
 
 // ---- Páginas ----
+// La cuenta del administrador no se muestra en la página: solo la de cliente de prueba.
+const authPath = path.join(out, 'js/auth.js');
+fs.writeFileSync(authPath, fs.readFileSync(authPath, 'utf8').replace("      admin: ['admin@brandany.pe', 'admin123'],\n", ''));
+
 for (const page of PAGES) {
   let html = relative(fs.readFileSync(path.join(root, page), 'utf8'));
-  if (page === 'index.html') {
+  html = html
+    .replace(/\s*Administrador: <code>admin@brandany\.pe<\/code> \/ <code>admin123<\/code><br>/, '')
+    .replace(/\s*<button type="button" class="link-btn" data-demo="admin">Usar administrador<\/button> ·/, '');
+  if (page === 'index.html' && !forVercel) {
     // La página principal del Artifact se escribe sin <html>, <head> ni <body>.
     const head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
     const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)[1];

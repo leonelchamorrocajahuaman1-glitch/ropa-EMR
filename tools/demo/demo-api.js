@@ -10,7 +10,7 @@
 // real sigue usando su servidor.
 // =============================================================================
 
-const DB_KEY = 'brandany_demo_db_v1';
+const DB_KEY = 'brandany_demo_db_v2';
 const SESSION_KEY = 'brandany_demo_session_v1';
 
 const SIZES = ['S', 'M', 'L', 'XL'];
@@ -131,12 +131,14 @@ async function seed() {
     return sqlDate(d);
   };
 
-  const addUser = async (name, email, password, role, phone, created) => {
-    const u = { id: nextId(db, 'users'), name, email, phone, role, active: 1, password: await hash(password), created_at: created };
+  const addUser = async (name, email, password, role, phone, created, passwordHash = null) => {
+    const u = { id: nextId(db, 'users'), name, email, phone, role, active: 1, password: passwordHash || (await hash(password)), created_at: created };
     db.users.push(u);
     return u;
   };
-  await addUser('Administrador BRANDANY', 'admin@brandany.pe', 'admin123', 'admin', '', daysAgo(30));
+  // Administrador de la tienda. La contraseña se guarda solo como hash (SHA-256), nunca en texto.
+  await addUser('Administrador BRANDANY', 'emersoncristobalcristobal@gmail.com', null, 'admin', '', daysAgo(30),
+    '066aa0818c7c67e4355cd3daa087a83abcdde02dc2d96e72e05d0c9f1fa6c1aa');
   const cliente = await addUser('Cliente Demo', 'cliente@brandany.pe', 'cliente123', 'customer', '987 654 321', daysAgo(20));
   const maria = await addUser('María Demo', 'maria.demo@brandany.pe', 'demo12345', 'customer', '912 345 678', daysAgo(12));
 
