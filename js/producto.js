@@ -1,6 +1,6 @@
 import {
   DESIGNS, PRINTS, STORE, api, cart, esc, getConfig, icons, luminance, money, mountChrome, productCard, productVisual, qs, qsa,
-  reducedMotion, toast,
+  reducedMotion, toast, whatsappIcon, whatsappLink,
 } from './core.js';
 
 const chrome = mountChrome();
@@ -107,6 +107,7 @@ function renderProduct() {
           <button class="btn" type="button" data-add>${icons.bag}<span data-add-label>Agregar al carrito</span></button>
           <a class="btn-ghost" href="/carrito.html" data-go-cart hidden>Ver carrito</a>
         </div>
+        <a class="wa-link" href="${esc(whatsappLink(`Hola ${STORE.name}, quiero consultar por la prenda "${product.name}" (${money(product.price)}).`))}" target="_blank" rel="noopener">${whatsappIcon()}Consultar esta prenda por WhatsApp</a>
 
         <ul class="clean info-list">
           <li>${icons.truck}<span>Envío gratis en compras desde ${money(config.freeShippingFrom)}. Si no, ${money(config.shippingCost)} a todo el Perú.</span></li>

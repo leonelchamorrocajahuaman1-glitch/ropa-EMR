@@ -8,7 +8,14 @@ export const STORE = {
   name: 'BRANDANY',
   collection: 'STREET EDITION',
   tagline: 'Streetwear y urbana fashion · Huancayo, Perú',
+  // WhatsApp de atención (código de Perú 51 + número, sin espacios ni signos).
+  whatsapp: '51931929672',
+  whatsappDisplay: '+51 931 929 672',
 };
+
+// Enlace de WhatsApp con un mensaje ya escrito; el cliente lo revisa y lo envía.
+export const whatsappLink = (text = '') =>
+  `https://wa.me/${STORE.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 
 export const STATUS = {
   pendiente: { label: 'Pendiente', tone: 'warn' },
@@ -326,6 +333,7 @@ export async function mountChrome({ overlay = false } = {}) {
       <small>© ${new Date().getFullYear()} ${esc(STORE.name)} · Términos y condiciones · Privacidad · Libro de reclamaciones</small>`;
   }
   updateCartBadge();
+  mountWhatsapp();
   return user;
 }
 
@@ -373,4 +381,43 @@ export function observeReveal(root = document) {
     { threshold: 0.25 },
   );
   items.forEach((el) => io.observe(el));
+}
+
+// ---------- WhatsApp ----------
+const WHATSAPP_SVG = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29Z"/></svg>';
+export const whatsappIcon = () => WHATSAPP_SVG;
+
+// Botón flotante en todas las páginas de la tienda (el panel de administración no lo muestra).
+function mountWhatsapp() {
+  if (qs('.wa-float')) return;
+  const a = document.createElement('a');
+  a.className = 'wa-float';
+  a.href = whatsappLink(`Hola ${STORE.name}, quisiera hacer una consulta.`);
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.setAttribute('aria-label', `Escríbenos por WhatsApp al ${STORE.whatsappDisplay}`);
+  a.title = `WhatsApp ${STORE.whatsappDisplay}`;
+  a.innerHTML = `${WHATSAPP_SVG}<span>Escríbenos</span>`;
+  document.body.append(a);
+}
+
+// Mensaje de un pedido para enviarlo por WhatsApp.
+export function orderWhatsappText(o) {
+  const lines = o.items.map((it) =>
+    `• ${it.product_name} (talla ${it.size}${it.custom_text ? `, estampado "${it.custom_text}"` : ''}) x${it.quantity} — ${money(it.unit_price * it.quantity)}`);
+  return [
+    `Hola ${STORE.name}, acabo de hacer el pedido #${o.id}:`,
+    '',
+    ...lines,
+    '',
+    `Subtotal: ${money(o.subtotal)}`,
+    `Envío: ${o.shipping ? money(o.shipping) : 'gratis'}`,
+    `Total: ${money(o.total)}`,
+    '',
+    `Entrega: ${o.ship_name}, ${o.ship_address}, ${o.ship_city}`,
+    `Celular: ${o.ship_phone}`,
+    `Pago: ${PAYMENT[o.payment_method] || o.payment_method}`,
+    '',
+    'Por favor, confírmenme el pedido.',
+  ].join('\n');
 }

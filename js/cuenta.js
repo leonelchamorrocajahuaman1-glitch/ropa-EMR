@@ -1,4 +1,4 @@
-import { PAYMENT, STATUS_FLOW, api, esc, fmtDate, logout, money, mountChrome, productVisual, qs, qsa, statusChip, toast, icons } from './core.js';
+import { PAYMENT, STATUS_FLOW, api, esc, fmtDate, logout, money, mountChrome, orderWhatsappText, productVisual, qs, qsa, statusChip, toast, icons, whatsappIcon, whatsappLink } from './core.js';
 
 const user = await mountChrome();
 if (!user) location.replace('/login.html?next=/cuenta.html');
@@ -90,6 +90,7 @@ function orderHTML(o) {
             </div>
           ` : ''}
         </div>
+        <a class="wa-link" href="${esc(whatsappLink(orderWhatsappText(o)))}" target="_blank" rel="noopener">${whatsappIcon()}Consultar este pedido por WhatsApp</a>
         ${o.status === 'pendiente' ? `<button class="link-btn" type="button" style="margin-top: 14px" data-cancel="${o.id}">Cancelar pedido</button>` : ''}
       </div>
     </div>
@@ -103,7 +104,8 @@ async function loadOrders() {
     ordersPanel.innerHTML = `
       ${fresh ? `<div class="thanks">
         <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--ok)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3.5 3.5L17 9"/></svg>
-        <div><strong>¡Gracias por tu compra!</strong><p class="muted">Recibimos tu pedido #${fresh.id}. Te escribiremos al ${esc(fresh.ship_phone)} para coordinar el pago y la entrega.</p></div>
+        <div><strong>¡Gracias por tu compra!</strong><p class="muted">Recibimos tu pedido #${fresh.id}. Envíanos el detalle por WhatsApp para coordinar el pago y la entrega, o te escribiremos al ${esc(fresh.ship_phone)}.</p>
+          <a class="btn btn-sm btn-whatsapp" href="${esc(whatsappLink(orderWhatsappText(fresh)))}" target="_blank" rel="noopener">${whatsappIcon()}Enviar pedido por WhatsApp</a></div>
       </div>` : ''}
       ${orders.length ? orders.map(orderHTML).join('') : `<div class="empty"><h3>Aún no tienes pedidos</h3><p>Cuando compres, podrás seguir tu pedido aquí.</p><a class="btn" href="/tienda.html">Ir a la tienda</a></div>`}`;
   } catch (err) {
