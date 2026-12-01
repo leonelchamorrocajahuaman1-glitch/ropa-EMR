@@ -75,8 +75,36 @@ qs('[data-grid]').innerHTML = products.length
   : '<div class="empty"><h3>Muy pronto</h3><p>Estamos preparando la nueva colección urbana.</p></div>';
 
 // ---------- Lookbook: outfits completos con modelos ----------
-// Cada foto vertical de un producto se usa como modelo del look. Las demás piezas se eligen
-// del resto del catálogo, priorizando otras categorías para que el conjunto se complete.
+// Looks editoriales fijos (fotos en /img/looks) y, además, cada foto vertical de producto subida
+// desde el admin. Las piezas de los looks editoriales se enlazan a productos reales del catálogo
+// cuando hay uno parecido; si no, llevan a la búsqueda de la tienda.
+const EDITORIAL = [
+  {
+    image: '/img/looks/look-1.webp', width: 318, height: 1010, name: 'Negro total',
+    pieces: [
+      { label: 'Polera con capucha', q: 'polera', match: /poler|capucha|hood|buso|sudadera/i },
+      { label: 'Pantalón cargo', q: 'cargo', match: /cargo|pantal/i },
+      { label: 'Zapatillas blancas', q: 'zapatilla', match: /zapatill|sneaker/i },
+    ],
+  },
+  {
+    image: '/img/looks/look-2.webp', width: 342, height: 1018, name: 'Oversize & denim',
+    pieces: [
+      { label: 'Polo oversize', q: 'polo', match: /polo|camiseta|t-?shirt/i },
+      { label: 'Jean baggy', q: 'jean', match: /jean|denim/i },
+      { label: 'Zapatillas blancas', q: 'zapatilla', match: /zapatill|sneaker/i },
+    ],
+  },
+  {
+    image: '/img/looks/look-3.webp', width: 322, height: 997, name: 'Varsity',
+    pieces: [
+      { label: 'Casaca varsity', q: 'casaca', match: /casaca|chaqueta|varsity|jacket/i },
+      { label: 'Polo blanco', q: 'polo', match: /polo|camiseta|t-?shirt/i },
+      { label: 'Jogger negro', q: 'jogger', match: /jogger|buzo|pantal/i },
+    ],
+  },
+];
+
 const loadImage = (src) => new Promise((resolve) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -84,58 +112,92 @@ const loadImage = (src) => new Promise((resolve) => {
   img.src = src;
 });
 
-async function renderLooks() {
-  const withPhoto = products.filter((p) => p.image && p.total_stock !== 0).slice(0, 12);
-  if (!withPhoto.length) return;
-  const checked = await Promise.all(withPhoto.map(async (p) => ({ p, img: await loadImage(p.image) })));
-  const models = checked.filter(({ img }) => img && isModelPhoto(img)).map(({ p }) => p).slice(0, 4);
-  if (!models.length) return;
+const inStock = products.filter((p) => p.total_stock !== 0);
 
-  const looks = models.map((model, n) => {
-    // Rotar la lista según el número de look para que cada outfit muestre piezas distintas.
-    const others = products.filter((p) => p.id !== model.id && p.total_stock !== 0);
-    const shift = others.length ? n % others.length : 0;
-    const pool = others.slice(shift).concat(others.slice(0, shift));
-    const pieces = [model];
-    const usedCats = new Set([model.category_id]);
-    for (const p of pool) {
-      if (pieces.length >= 3) break;
-      if (usedCats.has(p.category_id)) continue;
-      usedCats.add(p.category_id);
-      pieces.push(p);
-    }
-    for (const p of pool) {
-      if (pieces.length >= 3) break;
-      if (!pieces.includes(p)) pieces.push(p);
-    }
-    return { model, pieces };
-  });
+// Busca un producto para la pieza: primero por nombre, luego por categoría, sin repetir dentro del look.
+function findProduct(piece, used) {
+  const free = inStock.filter((p) => !used.has(p.id));
+  return free.find((p) => piece.match.test(p.name)) || free.find((p) => piece.match.test(p.category || ''));
+}
 
-  const pieceRow = (p, i) => `
+const pieceRow = (piece, i) => {
+  const p = piece.product;
+  const thumb = p ? productVisual(p, { flat: true }) : icons.shirt;
+  return `
     <li>
-      <a class="look-piece" href="/producto.html?id=${p.id}">
-        <span class="look-thumb">${productVisual(p, { flat: true })}<span class="look-num">${i + 1}</span></span>
+      <a class="look-piece" href="${p ? `/producto.html?id=${p.id}` : `/tienda.html?q=${encodeURIComponent(piece.q)}`}">
+        <span class="look-thumb ${p ? '' : 'is-empty'}">${thumb}<span class="look-num">${i + 1}</span></span>
         <span class="look-piece-info">
-          <span class="card-cat">${esc(p.category || 'Prenda')}</span>
-          <strong>${esc(p.name)}</strong>
-          <span class="look-price">${money(p.price)}</span>
+          <span class="card-cat">${esc(p ? p.category || 'Prenda' : piece.label)}</span>
+          <strong>${esc(p ? p.name : piece.label)}</strong>
+          <span class="look-price">${p ? money(p.price) : 'Ver en la tienda'}</span>
         </span>
       </a>
     </li>`;
+};
 
-  qs('[data-looks-grid]').innerHTML = looks.map(({ model, pieces }, n) => {
-    const total = pieces.reduce((sum, p) => sum + Number(p.price || 0), 0);
+function editorialLooks() {
+  return EDITORIAL.map((look) => {
+    const used = new Set();
+    const pieces = look.pieces.map((piece) => {
+      const product = findProduct(piece, used);
+      if (product) used.add(product.id);
+      return { ...piece, product };
+    });
+    const figure = `<img class="polo polo-img look-model" src="${look.image}" width="${look.width}" height="${look.height}"
+      alt="Modelo con el look ${esc(look.name)}" loading="lazy" decoding="async" data-photo>`;
+    return { name: look.name, href: `/tienda.html`, figure, pieces };
+  });
+}
+
+// Fotos verticales de productos subidas desde el admin.
+async function productLooks() {
+  const withPhoto = inStock.filter((p) => p.image).slice(0, 12);
+  const checked = await Promise.all(withPhoto.map(async (p) => ({ p, img: await loadImage(p.image) })));
+  const models = checked.filter(({ img }) => img && isModelPhoto(img)).map(({ p }) => p).slice(0, 3);
+  return models.map((model, n) => {
+    // Rotar la lista según el número de look para que cada outfit muestre piezas distintas.
+    const others = inStock.filter((p) => p.id !== model.id);
+    const shift = others.length ? n % others.length : 0;
+    const pool = others.slice(shift).concat(others.slice(0, shift));
+    const chosen = [model];
+    const usedCats = new Set([model.category_id]);
+    for (const p of pool) {
+      if (chosen.length >= 3) break;
+      if (usedCats.has(p.category_id)) continue;
+      usedCats.add(p.category_id);
+      chosen.push(p);
+    }
+    for (const p of pool) {
+      if (chosen.length >= 3) break;
+      if (!chosen.includes(p)) chosen.push(p);
+    }
+    return {
+      name: model.name,
+      href: `/producto.html?id=${model.id}`,
+      figure: productVisual(model, { className: 'look-model' }),
+      pieces: chosen.map((p) => ({ product: p })),
+    };
+  });
+}
+
+async function renderLooks() {
+  const looks = [...editorialLooks(), ...(await productLooks())];
+  qs('[data-looks-grid]').innerHTML = looks.map((look, n) => {
+    const matched = look.pieces.filter((piece) => piece.product);
+    const total = matched.reduce((sum, piece) => sum + Number(piece.product.price || 0), 0);
     const number = String(n + 1).padStart(2, '0');
     return `
-    <article class="look"${/^#[0-9a-f]{6}$/i.test(model.accent || '') ? ` style="--accent:${model.accent}"` : ''}>
-      <a class="look-figure" href="/producto.html?id=${model.id}" aria-label="Look ${number}: ${esc(model.name)}">
+    <article class="look">
+      <a class="look-figure" href="${look.href}" aria-label="Look ${number}: ${esc(look.name)}">
         <span class="look-label">Look ${number}</span>
-        ${productVisual(model, { className: 'look-model' })}
+        ${look.figure}
       </a>
       <div class="look-body">
-        <div class="look-head"><h3>${esc(model.name)}</h3><span>${pieces.length} ${pieces.length === 1 ? 'pieza' : 'piezas'}</span></div>
-        <ul class="clean look-pieces">${pieces.map(pieceRow).join('')}</ul>
-        ${pieces.length > 1 ? `<div class="look-total"><span>Look completo</span><strong>${money(total)}</strong></div>` : ''}
+        <div class="look-head"><h3>${esc(look.name)}</h3><span>${look.pieces.length} ${look.pieces.length === 1 ? 'pieza' : 'piezas'}</span></div>
+        <ul class="clean look-pieces">${look.pieces.map(pieceRow).join('')}</ul>
+        ${matched.length > 1 && matched.length === look.pieces.length
+          ? `<div class="look-total"><span>Look completo</span><strong>${money(total)}</strong></div>` : ''}
       </div>
     </article>`;
   }).join('');

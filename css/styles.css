@@ -2458,36 +2458,26 @@ ul.clean {
   border: 1px solid var(--line);
 }
 
+/* Escenario blanco y limpio: el modelo de pie con una sombra suave en el piso. */
 .look-figure {
   position: relative;
   display: grid;
   place-items: end center;
   aspect-ratio: 3 / 4;
-  padding: 10% 10% 5%;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 30% 3.2% at 50% 95%, rgba(0, 0, 0, 0.75), transparent),
-    radial-gradient(ellipse 65% 55% at 50% 36%, color-mix(in srgb, var(--accent, #00e676) 12%, #26262b), #0e0e11 78%);
-}
-
-.look-figure::after {
-  content: '';
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 5%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    radial-gradient(ellipse 34% 3.4% at 50% 95%, rgba(20, 16, 12, 0.28), rgba(20, 16, 12, 0.08) 55%, transparent),
+    radial-gradient(ellipse 80% 70% at 50% 40%, #ffffff, #ededed 85%);
 }
 
 .look-model {
   position: absolute;
-  top: 10%;
-  left: 10%;
-  width: 80%;
-  height: 85%;
+  top: 7%;
+  left: 8%;
+  width: 84%;
+  height: 88%;
   transform-origin: 50% 100%;
-  filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 6px 6px rgba(20, 16, 12, 0.18));
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -2505,7 +2495,7 @@ ul.clean {
   font-size: 13px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #66625c;
 }
 
 .look-body {
@@ -2571,6 +2561,15 @@ ul.clean {
 
 .look-piece:hover .look-thumb .polo {
   transform: scale(1.08);
+}
+
+.look-thumb.is-empty {
+  color: var(--dim);
+}
+
+.look-thumb.is-empty svg {
+  width: 22px;
+  height: 22px;
 }
 
 .look-num {
