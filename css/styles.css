@@ -2452,6 +2452,7 @@ ul.clean {
 }
 
 .look {
+  scroll-margin-top: calc(var(--header-h) + 16px);
   display: grid;
   grid-template-rows: auto 1fr;
   background: var(--surface);
@@ -2641,11 +2642,11 @@ ul.clean {
 @media (max-width: 640px) {
   /* La altura depende también del ancho para que las tres figuras entren en pantalla. */
   .stage-item.is-model .polo-img {
-    height: min(50svh, 72vw);
+    height: min(60svh, 112vw);
   }
 
   .stage-item.is-model.is-side .polo-img {
-    height: min(36svh, 46vw);
+    height: min(42svh, 72vw);
   }
 
   .story-visual.is-model .polo-img {

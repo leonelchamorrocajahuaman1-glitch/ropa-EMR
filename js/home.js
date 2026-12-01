@@ -6,18 +6,49 @@ const chrome = mountChrome({ overlay: true });
 const products = await api('/products').catch(() => []);
 await chrome;
 
-// ---------- Escenario con los tres polos destacados ----------
-const featured = products.filter((p) => p.featured);
-const trio = (featured.length >= 3 ? featured : products).slice(0, 3);
-const ordered = trio.length === 3 ? [trio[1], trio[0], trio[2]] : trio;
+// Looks editoriales con modelos de cuerpo completo (fotos sin fondo en /img/looks).
+const EDITORIAL = [
+  {
+    image: '/img/looks/look-1.webp', width: 318, height: 1010, name: 'Negro total',
+    pieces: [
+      { label: 'Polera con capucha', q: 'polera', match: /poler|capucha|hood|buso|sudadera/i },
+      { label: 'Pantalón cargo', q: 'cargo', match: /cargo|pantal/i },
+      { label: 'Zapatillas blancas', q: 'zapatilla', match: /zapatill|sneaker/i },
+    ],
+  },
+  {
+    image: '/img/looks/look-2.webp', width: 342, height: 1018, name: 'Oversize & denim',
+    pieces: [
+      { label: 'Polo oversize', q: 'polo', match: /polo|camiseta|t-?shirt/i },
+      { label: 'Jean baggy', q: 'jean', match: /jean|denim/i },
+      { label: 'Zapatillas blancas', q: 'zapatilla', match: /zapatill|sneaker/i },
+    ],
+  },
+  {
+    image: '/img/looks/look-3.webp', width: 322, height: 997, name: 'Varsity',
+    pieces: [
+      { label: 'Casaca varsity', q: 'casaca', match: /casaca|chaqueta|varsity|jacket/i },
+      { label: 'Polo blanco', q: 'polo', match: /polo|camiseta|t-?shirt/i },
+      { label: 'Jogger negro', q: 'jogger', match: /jogger|buzo|pantal/i },
+    ],
+  },
+];
 
-const stageItem = (p, center) => `
-  <a class="stage-item ${center ? 'is-center' : 'is-side'}" href="/producto.html?id=${p.id}" aria-label="${esc(p.name)}">
-    <div class="${center ? 'float' : ''}">${productVisual(p)}</div>
-    <div class="stage-reflection" aria-hidden="true">${productVisual(p, { flat: true })}</div>
+// ---------- Escenario de la portada: los tres modelos de los looks ----------
+// El del centro va adelante y los de los lados atrás; cada uno lleva a su look en el lookbook.
+const stageItem = (look, n, center) => {
+  const img = (cls = '') => `<img class="polo polo-img ${cls}" src="${look.image}" width="${look.width}" height="${look.height}"
+    alt="" decoding="async" ${center ? 'fetchpriority="high"' : ''} data-photo>`;
+  return `
+  <a class="stage-item ${center ? 'is-center' : 'is-side'}" href="#look-${n + 1}" aria-label="Ver el look ${esc(look.name)}">
+    <div>${img()}</div>
+    <div class="stage-reflection" aria-hidden="true">${img()}</div>
   </a>`;
+};
 
-qs('[data-stage]').innerHTML = ordered.map((p, i) => stageItem(p, ordered.length === 1 || i === 1)).join('');
+// Orden en escena: look 1 a la izquierda, look 2 al centro, look 3 a la derecha.
+qs('[data-stage]').innerHTML = EDITORIAL.map((look, n) => stageItem(look, n, n === 1)).join('');
+fitPhotos(qs('[data-stage]'));
 
 // Movimiento suave del escenario siguiendo el mouse.
 const hero = qs('[data-hero]');
@@ -34,6 +65,7 @@ if (!reducedMotion() && window.matchMedia('(pointer: fine)').matches) {
 }
 
 // ---------- Polos de cada capítulo ----------
+const featured = products.filter((p) => p.featured);
 const drawn = products.filter((p) => !p.image);
 const pick = (test, fallback) => drawn.find(test) || fallback;
 const material = pick((p) => p.design === 'lineas' && !isLight(p.color), products[0]);
@@ -78,32 +110,6 @@ qs('[data-grid]').innerHTML = products.length
 // Looks editoriales fijos (fotos en /img/looks) y, además, cada foto vertical de producto subida
 // desde el admin. Las piezas de los looks editoriales se enlazan a productos reales del catálogo
 // cuando hay uno parecido; si no, llevan a la búsqueda de la tienda.
-const EDITORIAL = [
-  {
-    image: '/img/looks/look-1.webp', width: 318, height: 1010, name: 'Negro total',
-    pieces: [
-      { label: 'Polera con capucha', q: 'polera', match: /poler|capucha|hood|buso|sudadera/i },
-      { label: 'Pantalón cargo', q: 'cargo', match: /cargo|pantal/i },
-      { label: 'Zapatillas blancas', q: 'zapatilla', match: /zapatill|sneaker/i },
-    ],
-  },
-  {
-    image: '/img/looks/look-2.webp', width: 342, height: 1018, name: 'Oversize & denim',
-    pieces: [
-      { label: 'Polo oversize', q: 'polo', match: /polo|camiseta|t-?shirt/i },
-      { label: 'Jean baggy', q: 'jean', match: /jean|denim/i },
-      { label: 'Zapatillas blancas', q: 'zapatilla', match: /zapatill|sneaker/i },
-    ],
-  },
-  {
-    image: '/img/looks/look-3.webp', width: 322, height: 997, name: 'Varsity',
-    pieces: [
-      { label: 'Casaca varsity', q: 'casaca', match: /casaca|chaqueta|varsity|jacket/i },
-      { label: 'Polo blanco', q: 'polo', match: /polo|camiseta|t-?shirt/i },
-      { label: 'Jogger negro', q: 'jogger', match: /jogger|buzo|pantal/i },
-    ],
-  },
-];
 
 const loadImage = (src) => new Promise((resolve) => {
   const img = new Image();
@@ -188,7 +194,7 @@ async function renderLooks() {
     const total = matched.reduce((sum, piece) => sum + Number(piece.product.price || 0), 0);
     const number = String(n + 1).padStart(2, '0');
     return `
-    <article class="look">
+    <article class="look" id="look-${n + 1}">
       <a class="look-figure" href="${look.href}" aria-label="Look ${number}: ${esc(look.name)}">
         <span class="look-label">Look ${number}</span>
         ${look.figure}
