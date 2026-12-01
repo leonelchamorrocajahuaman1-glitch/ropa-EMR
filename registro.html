@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear cuenta · BRANDANY</title>
+  <meta name="description" content="Busos, polos, poleras, pantalones y jeans urbanos. Colección Street Edition de BRANDANY.">
+  <meta name="theme-color" content="#070708">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/auth.js"></script>
+</head>
+<body class="has-header">
+  <header data-header class="site-header"></header>
+  <main class="auth">
+    <div class="auth-visual" aria-hidden="true">
+      <div class="hero-fog"></div>
+      <div class="neon"><span></span><span></span><span></span></div>
+      <div class="polo-wrap float" data-auth-polo></div>
+      <div class="plate"><strong style="font-family: var(--font-display); font-size: 34px; letter-spacing: .12em">BRANDANY</strong></div>
+    </div>
+    <div class="auth-panel">
+      <form class="auth-form" data-auth-form="register" novalidate>
+        <span class="kicker">Únete a BRANDANY</span>
+        <h1>Crear cuenta</h1>
+        <label class="field"><span>Nombre y apellido</span><input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+        <label class="field"><span>Correo</span><input type="email" name="email" autocomplete="email" required></label>
+        <label class="field"><span>Celular (opcional)</span><input type="tel" name="phone" autocomplete="tel" maxlength="20"></label>
+        <label class="field"><span>Contraseña</span><input type="password" name="password" autocomplete="new-password" minlength="6" required></label>
+        <p class="form-error" role="alert" data-error></p>
+        <button class="btn btn-block" type="submit">Crear cuenta</button>
+        <p class="muted">¿Ya tienes cuenta? <a class="link-btn" href="/login.html" data-keep-next>Ingresa aquí</a></p>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

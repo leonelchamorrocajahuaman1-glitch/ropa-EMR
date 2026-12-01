@@ -3,43 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ingresar · BRANDANY</title>
-  <meta name="description" content="Busos, polos, poleras, pantalones y jeans urbanos. Colección Street Edition de BRANDANY.">
+  <title>Panel de administración · BRANDANY</title>
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#070708">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/css/styles.css">
-  <script type="module" src="/js/auth.js"></script>
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin.js"></script>
 </head>
-<body class="has-header">
-  <header data-header class="site-header"></header>
-  <main class="auth">
-    <div class="auth-visual" aria-hidden="true">
-      <div class="hero-fog"></div>
-      <div class="neon"><span></span><span></span><span></span></div>
-      <div class="polo-wrap float" data-auth-polo></div>
-      <div class="plate"><strong style="font-family: var(--font-display); font-size: 34px; letter-spacing: .12em">BRANDANY</strong></div>
-    </div>
-    <div class="auth-panel">
-      <form class="auth-form" data-auth-form="login" novalidate>
-        <span class="kicker">Bienvenido de vuelta</span>
-        <h1>Ingresar</h1>
-        <label class="field"><span>Correo</span><input type="email" name="email" autocomplete="email" required></label>
-        <label class="field"><span>Contraseña</span><input type="password" name="password" autocomplete="current-password" required></label>
-        <p class="form-error" role="alert" data-error></p>
-        <button class="btn btn-block" type="submit">Ingresar</button>
-        <p class="muted">¿Aún no tienes cuenta? <a class="link-btn" href="/registro.html" data-keep-next>Crea una aquí</a></p>
-        <div class="demo-box" hidden data-demo-box>
-          <strong>Cuentas de prueba</strong><br>
-          Administrador: <code>admin@brandany.pe</code> / <code>admin123</code><br>
-          Cliente: <code>cliente@brandany.pe</code> / <code>cliente123</code><br>
-          <button type="button" class="link-btn" data-demo="admin">Usar administrador</button> ·
-          <button type="button" class="link-btn" data-demo="cliente">Usar cliente</button>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-side" aria-label="Menú del panel">
+      <a class="brand admin-brand" href="/admin.html" data-brand></a>
+      <span class="admin-tag">Panel de administración</span>
+      <nav class="admin-nav" aria-label="Secciones del panel" data-nav></nav>
+      <div class="admin-side-foot">
+        <small class="admin-who" data-admin-name></small>
+        <a class="admin-side-link" href="/tienda.html" data-store-link></a>
+        <a class="admin-side-link" href="/cuenta.html" data-profile-link></a>
+        <button class="admin-side-link" type="button" data-logout></button>
+      </div>
+    </aside>
+    <button class="admin-scrim" type="button" aria-label="Cerrar menú" data-scrim></button>
+
+    <div class="admin-main">
+      <header class="admin-top">
+        <button class="icon-btn admin-menu-btn" type="button" aria-label="Abrir menú" data-menu></button>
+        <div class="admin-heading">
+          <span class="kicker" data-kicker>Resumen</span>
+          <h1 data-title>Dashboard</h1>
         </div>
-      </form>
+        <div class="admin-actions" data-actions></div>
+      </header>
+      <main class="admin-view" data-view>
+        <div class="panel skeleton" style="height: 240px"></div>
+      </main>
     </div>
-  </main>
+  </div>
+
+  <dialog class="admin-modal" data-modal aria-labelledby="admin-modal-title">
+    <div class="admin-modal-head">
+      <h2 id="admin-modal-title" data-modal-title></h2>
+      <button class="icon-btn" type="button" aria-label="Cerrar" data-modal-close></button>
+    </div>
+    <div class="admin-modal-body" data-modal-body></div>
+  </dialog>
 </body>
 </html>
